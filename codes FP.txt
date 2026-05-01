@@ -1,0 +1,585 @@
+#include <stdio.h>
+
+#define REG_COUNT 16
+#define WORD_SIZE 32
+
+// Registers
+unsigned int R[REG_COUNT];
+
+// Function to simulate multiplexer (select one register)
+unsigned int MUX(int select)
+{
+    if (select >= 0 && select < REG_COUNT)
+        return R[select];
+    else
+        return 0;
+}
+
+// Function to simulate decoder (select register for write)
+void DECODER(int select, unsigned int data)
+{
+    if (select >= 0 && select < REG_COUNT)
+        R[select] = data;
+}
+
+// Display registers
+void display()
+{
+    int i;
+    for (i = 0; i < REG_COUNT; i++)
+        printf("R[%d] = %u\n", i, R[i]);
+}
+
+int main()
+{
+    int i, select;
+    unsigned int data, bus;
+
+    // Initialize registers
+    for (i = 0; i < REG_COUNT; i++)
+        R[i] = i * 10;
+
+    printf("Initial Register Values:\n");
+    display();
+
+    // Select register using MUX
+    printf("\nEnter register number to read (0-15): ");
+    scanf("%d", &select);
+
+    bus = MUX(select);   // data comes to bus
+    printf("Data on BUS = %u\n", bus);
+
+    // Write data using DECODER
+    printf("\nEnter register number to write (0-15): ");
+    scanf("%d", &select);
+
+    printf("Enter data to write: ");
+    scanf("%u", &data);
+
+    DECODER(select, data);
+
+    printf("\nUpdated Register Values:\n");
+    display();
+
+    return 0;
+}
+
+backend code
+import sqlite3
+
+conn = sqlite3.connect('students.db')
+cur = conn.cursor()
+
+cur.execute("DROP TABLE IF EXISTS students")
+
+cur.execute("""
+CREATE TABLE students(
+    reg TEXT,
+    name TEXT,
+    attendance INTEGER,
+    sgpa REAL,
+    cgpa REAL
+)
+""")
+
+cur.execute("INSERT INTO students VALUES ('123','Srujana',92,8.5,8.2)")
+cur.execute("INSERT INTO students VALUES ('456','Ravi',88,7.9,7.5)")
+
+conn.commit()
+conn.close()
+
+print("DB Ready")
+ Frontend code
+
+
+
+<!DOCTYPE html>
+<html>
+<head>
+
+<title>Vignan Student Portal</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:'Poppins',sans-serif;
+}
+
+body{
+background:linear-gradient(135deg,#dbeafe,#fce7f3,#e0f2fe);
+}
+
+/* TOPBAR */
+
+.topbar{
+background:#1e3a8a;
+color:white;
+text-align:center;
+padding:10px;
+}
+
+/* HEADER */
+
+.header{
+display:flex;
+align-items:center;
+justify-content:center;
+gap:15px;
+background:white;
+padding:15px;
+box-shadow:0 2px 10px rgba(0,0,0,0.1);
+}
+
+.header img{
+height:60px;
+}
+
+.header h1{
+color:#1e3a8a;
+}
+
+/* BANNER */
+
+.banner{
+background:linear-gradient(90deg,#3b82f6,#06b6d4,#ec4899);
+color:white;
+text-align:center;
+padding:40px;
+}
+
+/* LOGIN */
+
+.login{
+width:360px;
+margin:40px auto;
+background:white;
+padding:30px;
+border-radius:12px;
+box-shadow:0 10px 25px rgba(0,0,0,0.15);
+}
+
+.login h2{
+text-align:center;
+color:#2563eb;
+margin-bottom:15px;
+}
+
+input,select{
+width:100%;
+padding:12px;
+margin:10px 0;
+border:1px solid #dbeafe;
+border-radius:6px;
+}
+
+button{
+width:100%;
+padding:12px;
+background:linear-gradient(to right,#3b82f6,#06b6d4);
+border:none;
+color:white;
+border-radius:6px;
+cursor:pointer;
+}
+
+button:hover{
+opacity:0.9;
+}
+
+/* DASHBOARD */
+
+.dashboard{
+width:1000px;
+margin:30px auto;
+display:none;
+}
+
+/* PROFILE */
+
+.profile{
+display:flex;
+gap:20px;
+align-items:center;
+background:white;
+padding:20px;
+border-radius:12px;
+box-shadow:0 10px 20px rgba(0,0,0,0.1);
+margin-bottom:20px;
+}
+
+.profile img{
+width:80px;
+border-radius:50%;
+}
+
+/* STATS */
+
+.stats{
+display:flex;
+gap:15px;
+margin-bottom:20px;
+}
+
+.card{
+flex:1;
+background:white;
+padding:18px;
+border-radius:10px;
+text-align:center;
+box-shadow:0 8px 20px rgba(0,0,0,0.1);
+transition:0.3s;
+}
+
+.card:hover{
+transform:translateY(-5px);
+}
+
+.card h3{
+color:#2563eb;
+}
+
+/* ACTION BUTTONS */
+
+.actions{
+display:flex;
+gap:15px;
+margin-bottom:20px;
+}
+
+.actions button{
+flex:1;
+padding:12px;
+border:none;
+border-radius:8px;
+background:linear-gradient(135deg,#60a5fa,#f472b6);
+color:white;
+cursor:pointer;
+}
+
+.actions button:hover{
+transform:scale(1.05);
+}
+
+/* RESULT TABLE */
+
+.result{
+background:white;
+padding:20px;
+border-radius:12px;
+box-shadow:0 10px 25px rgba(0,0,0,0.1);
+margin-bottom:20px;
+}
+
+table{
+width:100%;
+border-collapse:collapse;
+}
+
+th{
+background:#3b82f6;
+color:white;
+}
+
+th,td{
+padding:10px;
+border:1px solid #e2e8f0;
+text-align:center;
+}
+
+tr:nth-child(even){
+background:#f8fafc;
+}
+
+/* NOTICE */
+
+.notice{
+background:white;
+padding:20px;
+border-radius:12px;
+box-shadow:0 10px 25px rgba(0,0,0,0.1);
+}
+
+/* FOOTER */
+
+.footer{
+text-align:center;
+margin-top:40px;
+padding:15px;
+background:#e0f2fe;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="topbar">
+Welcome To Vignan Student Portal
+</div>
+
+<div class="header">
+
+<img src="https://upload.wikimedia.org/wikipedia/en/5/5e/Vignan_University_logo.png">
+
+<h1>Vignan's Foundation For Science, Technology & Research</h1>
+
+</div>
+
+<div class="banner">
+<h2>Student Information System</h2>
+</div>
+
+
+<div class="login" id="loginBox">
+
+<h2>Login</h2>
+
+<input type="text" id="reg" placeholder="Register Number">
+
+<select>
+<option>Student</option>
+<option>Parent</option>
+<option>Admin</option>
+</select>
+
+<input type="password" placeholder="Password">
+
+<button onclick="login()">Sign In</button>
+
+</div>
+
+
+
+<div class="dashboard" id="dash">
+
+<div class="profile">
+
+<img src="https://cdn-icons-png.flaticon.com/512/3135/3135715.png">
+
+<div>
+
+<h3>Student Name</h3>
+
+<p>Register Number : <span id="regshow"></span></p>
+
+<p>Department : Computer Science</p>
+
+</div>
+
+</div>
+
+
+<div class="stats">
+
+<div class="card">
+<h3>Attendance</h3>
+<p id="att"></p>
+</div>
+
+<div class="card">
+<h3>SGPA</h3>
+<p id="sgpa"></p>
+</div>
+
+<div class="card">
+<h3>CGPA</h3>
+<p id="cgpa"></p>
+</div>
+
+<div class="card">
+<h3>Total Credits</h3>
+<p>14</p>
+</div>
+
+</div>
+
+
+<div class="actions">
+
+<button onclick="downloadMarks()">Download Marksheet</button>
+
+<button onclick="showAttendance()">View Attendance</button>
+
+<button onclick="showCourses()">Course Materials</button>
+
+</div>
+
+
+<div class="result">
+
+<h3>Semester Result</h3>
+
+<table>
+
+<tr>
+<th>Subject</th>
+<th>Marks</th>
+<th>Grade</th>
+<th>Credits</th>
+</tr>
+
+<tr>
+<td>DAA</td>
+<td id="m1"></td>
+<td>A</td>
+<td>4</td>
+</tr>
+
+<tr>
+<td>COA</td>
+<td id="m2"></td>
+<td>B+</td>
+<td>4</td>
+</tr>
+
+<tr>
+<td>FP</td>
+<td id="m3"></td>
+<td>A+</td>
+<td>3</td>
+</tr>
+
+<tr>
+<td>P&S</td>
+<td id="m4"></td>
+<td>A</td>
+<td>3</td>
+</tr>
+
+</table>
+
+</div>
+
+
+<div class="notice">
+
+<h3>Notifications</h3>
+
+<ul>
+
+<li>Mid Exams Starting Next Week</li>
+
+<li>Fee Payment Deadline: 25th March</li>
+
+<li>Workshop On Artificial Intelligence Friday</li>
+
+</ul>
+
+</div>
+
+</div>
+
+
+<div class="footer">
+© 2026 Vignan University Student Portal
+</div>
+
+
+<script>
+
+function randomMarks(){
+return Math.floor(Math.random()*40)+60;
+}
+function login(){
+let reg=document.getElementById("reg").value.trim();
+if(reg==""){
+alert("Enter Register Number");
+return;
+}
+fetch("/login",{
+method:"POST",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify({reg:reg})
+})
+.then(res=>res.json())
+.then(data=>{
+
+if(data.error){
+alert(data.error);
+return;
+}
+
+// show dashboard
+document.getElementById("loginBox").style.display="none";
+document.getElementById("dash").style.display="block";
+
+// set values from DB
+document.getElementById("regshow").innerText=reg;
+
+document.getElementById("att").innerText=data.attendance+"%";
+document.getElementById("sgpa").innerText=data.sgpa;
+document.getElementById("cgpa").innerText=data.cgpa;
+
+document.getElementById("m1").innerText=data.m1;
+document.getElementById("m2").innerText=data.m2;
+document.getElementById("m3").innerText=data.m3;
+document.getElementById("m4").innerText=data.m4;
+
+});
+}
+
+
+/* DOWNLOAD MARKSHEET */
+
+function downloadMarks(){
+
+let daa=document.getElementById("m1").innerText;
+let coa=document.getElementById("m2").innerText;
+let fp=document.getElementById("m3").innerText;
+let ps=document.getElementById("m4").innerText;
+
+let data=
+"VIGNAN UNIVERSITY RESULT\n\n"+
+"DAA : "+daa+"\n"+
+"COA : "+coa+"\n"+
+"FP : "+fp+"\n"+
+"P&S : "+ps+"\n";
+
+let blob=new Blob([data],{type:"text/plain"});
+
+let link=document.createElement("a");
+
+link.href=URL.createObjectURL(blob);
+
+link.download="marksheet.txt";
+
+link.click();
+
+}
+
+
+/* ATTENDANCE BUTTON */
+
+function showAttendance(){
+
+let att=document.getElementById("att").innerText;
+
+alert("Your Attendance : "+att);
+
+}
+
+
+/* COURSE MATERIALS */
+
+function showCourses(){
+
+alert(
+"Available Course Materials\n\n"+
+"DAA - Algorithms Notes\n"+
+"COA - Computer Architecture Slides\n"+
+"FP - Python Programming PDFs\n"+
+"P&S - Probability Notes"
+);
+
+}
+
+</script>
+
+</body>
+</html>
